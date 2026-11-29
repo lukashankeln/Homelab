@@ -86,6 +86,8 @@ spec:
                 key: GIT_URL
           - name: WebService__ApplicationOptions__TodoSyncEnabled
             value: "true"
+          - name: WebService__ApplicationOptions__DailyNoteEnabled
+            value: "true"
           # ntfy
           - name: WebService__ApplicationOptions__NtfyUrl
             value: https://ntfy.hankeln.work/webservice
