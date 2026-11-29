@@ -43,6 +43,7 @@ spec:
             network-policy/egress-cluster-port-8080: "true"
             network-policy/egress-alertmanager: "true"
             network-policy/ingress-port: "5090"
+            network-policy/metrics-port-9091: "true"
             network-policy/ingress-cluster-port-5090: "true"
         resources:
           requests:
