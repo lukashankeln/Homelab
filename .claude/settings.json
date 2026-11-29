@@ -1,4 +1,7 @@
 {
+  "enabledPlugins": {
+    "agent-skills@hankeln": true
+  },
   "extraKnownMarketplaces": {
     "hankeln": {
       "source": {
@@ -6,8 +9,5 @@
         "url": "https://git.hankeln.work/Hankeln/agent-skills.git"
       }
     }
-  },
-  "enabledPlugins": {
-    "agent-skills@hankeln": true
   }
 }
