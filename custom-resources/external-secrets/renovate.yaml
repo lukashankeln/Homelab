@@ -51,14 +51,15 @@ spec:
   allowRepeat: true
 ---
 # webhook auth token for RenovateJobs with webhook sync (custom-resources/renovatejobs/main.yaml);
-# refreshInterval 0 = generate once, so the token synced onto the repo webhooks stays stable
+# refreshPolicy OnChange = no periodic regeneration, so the token synced onto the repo webhooks stays stable;
+# rotate with: kubectl annotate es renovate-webhook-auth -n renovate-operator force-sync=$(date +%s) --overwrite
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
   name: renovate-webhook-auth
   namespace: renovate-operator
 spec:
-  refreshInterval: "0"
+  refreshPolicy: OnChange
   dataFrom:
     - sourceRef:
         generatorRef:
