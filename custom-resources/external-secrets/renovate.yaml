@@ -37,3 +37,39 @@ spec:
       metadata:
         labels:
           renovate-operator.mogenius.com/allow-ref: "true"
+---
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: renovate-webhook-auth
+  namespace: renovate-operator
+spec:
+  length: 48
+  digits: 12
+  symbols: 0
+  noUpper: false
+  allowRepeat: true
+---
+# webhook auth token for RenovateJobs with webhook sync (custom-resources/renovatejobs/main.yaml);
+# refreshInterval 0 = generate once, so the token synced onto the repo webhooks stays stable
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: renovate-webhook-auth
+  namespace: renovate-operator
+spec:
+  refreshInterval: "0"
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: renovate-webhook-auth
+  target:
+    creationPolicy: Owner
+    deletionPolicy: Retain
+    name: renovate-webhook-auth
+    template:
+      metadata:
+        labels:
+          renovate-operator.mogenius.com/allow-ref: "true"

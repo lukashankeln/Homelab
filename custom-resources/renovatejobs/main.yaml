@@ -40,5 +40,10 @@ spec:
         }
   webhook:
     enabled: true
+    authentication:
+      enabled: true
+      secretRef:
+        name: renovate-webhook-auth
+        key: password
     sync:
       enabled: true
