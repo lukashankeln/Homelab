@@ -53,6 +53,7 @@ talosctl machineconfig patch controlplane.yaml \
     --patch @patches/no-flannel.yaml \
     --patch @patches/dns.yaml \
     --patch @patches/kubernetes-version.yaml \
+    --patch @patches/kubelet-image-gc.yaml \
     --patch @patches/controlplane/disk.yaml \
     --patch @patches/controlplane/allow-workloads.yaml \
     --patch @patches/controlplane/proxy.yaml \
@@ -68,6 +69,7 @@ if [[ -n "${WORKER_IPS:-}" ]]; then
         --patch @patches/no-flannel.yaml \
         --patch @patches/dns.yaml \
         --patch @patches/kubernetes-version.yaml \
+        --patch @patches/kubelet-image-gc.yaml \
         --patch @patches/worker/disk.yaml \
         --output worker.yaml
     echo -e "${GREEN}✓ Worker configuration patched (hostname applied per-node at apply time)${NC}\n"

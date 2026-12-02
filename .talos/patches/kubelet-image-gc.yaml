@@ -1,0 +1,7 @@
+# Remove unused images after 7 days instead of waiting for the 85% disk
+# threshold, which would delete hundreds of images at once (IO storm).
+# Mostly affects renovate/renovate, which bumps its own tag several times a day.
+apiVersion: v1alpha1
+kind: KubeletConfig
+config:
+  imageMaximumGCAge: 168h
