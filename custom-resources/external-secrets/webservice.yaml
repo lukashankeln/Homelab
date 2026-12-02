@@ -98,6 +98,10 @@ spec:
         key: /WebService
         property: MOGENIUS_API_KEY
       secretKey: MOGENIUS_API_KEY
+    - remoteRef:
+        key: /WebService
+        property: MOGENIUS_CLUSTER_ID
+      secretKey: MOGENIUS_CLUSTER_ID
   target:
     creationPolicy: Owner
     deletionPolicy: Merge

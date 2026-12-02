@@ -117,7 +117,11 @@ spec:
               secretKeyRef:
                 name: mogenius-credentials
                 key: MOGENIUS_API_KEY
-
+          - name: WebService__Agents__MogeniusClusterId
+            valueFrom:
+              secretKeyRef:
+                name: mogenius-credentials
+                key: MOGENIUS_CLUSTER_ID
 
           # OIDC login via Pocket ID (ADR-012); the server refuses to start if one is missing
           - name: WebService__Oidc__Authority
