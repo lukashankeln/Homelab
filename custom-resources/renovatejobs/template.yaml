@@ -12,6 +12,17 @@ spec:
       memory: "1Gi"
     limits:
       cpu: "500m"
+  # Keep renovate off server-luha-1 (N100 + slow SSD): pulling/unpacking a new
+  # renovate image there starves etcd and drops the control plane for ~25s.
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values:
+                  - server-luha-1
   webhook:
     enabled: true
   extraEnv:
