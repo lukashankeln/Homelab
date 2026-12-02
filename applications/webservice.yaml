@@ -24,7 +24,7 @@ spec:
         image:
           registry: docker-registry.hankeln.work
           repository: webservice/server
-          tag: 6.9.2 # datasource=docker depName=docker-registry.hankeln.work/webservice/server versioning=docker
+          tag: 6.10.0 # datasource=docker depName=docker-registry.hankeln.work/webservice/server versioning=docker
         persistence:
           enabled: true
           mountPath: /pdf
@@ -104,6 +104,21 @@ spec:
             value: https://status.hankeln.work
           - name: WebService__ApplicationOptions__AlertmanagerUrl
             value: https://alertmanager.hankeln.work
+
+          # agents
+          - name: WebService__Agents__McpUrl
+            value: https://web.hankeln.work/mcp
+          - name: WebService__Agents__InstanceName
+            value: "production"
+          - name: WebService__Agents__Enabled
+            value: "true"
+          - name: WebService__Agents__MogeniusApiKey
+            valueFrom:
+              secretKeyRef:
+                name: mogenius-credentials
+                key: MOGENIUS_API_KEY
+
+
           # OIDC login via Pocket ID (ADR-012); the server refuses to start if one is missing
           - name: WebService__Oidc__Authority
             value: https://id.hankeln.work
@@ -153,7 +168,7 @@ spec:
             emptyDir: {}
         initContainers:
           - name: migrations
-            image: docker-registry.hankeln.work/webservice/migrations:6.9.2 # renovate
+            image: docker-registry.hankeln.work/webservice/migrations:6.10.0 # renovate
             env:
               # postgres
               - name: ConnectionStrings__WebService
