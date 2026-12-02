@@ -22,6 +22,9 @@ spec:
     chart: gatus
     helm:
       valuesObject:
+        image:
+          repository: twinproduction/gatus
+          tag: v5.38.0 # datasource=docker depName=docker.io/twinproduction/gatus versioning=docker
         deployment:
           revisionHistoryLimit: 1
         podLabels:
