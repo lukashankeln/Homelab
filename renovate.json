@@ -17,8 +17,8 @@
       "matchStrings": [
         "TALOS_VERSION=(?<currentValue>v[0-9]+\\.[0-9]+\\.[0-9]+)"
       ],
-      "depNameTemplate": "ghcr.io/siderolabs/installer",
-      "datasourceTemplate": "docker",
+      "depNameTemplate": "siderolabs/talos",
+      "datasourceTemplate": "github-releases",
       "versioningTemplate": "semver"
     }
   ],
