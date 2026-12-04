@@ -1,11 +1,8 @@
-# Vault /ArgoCD:
-#   OIDC_CLIENT_ID      client ID of the "ArgoCD" OIDC client in Pocket ID
-#   OIDC_CLIENT_SECRET  its client secret
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
   name: sandbox-tokens
-  namespace: argocd
+  namespace: agent-sandbox
 spec:
   refreshInterval: 10s
   secretStoreRef:
