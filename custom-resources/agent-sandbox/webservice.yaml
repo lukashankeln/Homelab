@@ -54,7 +54,7 @@ spec:
                   key: GITEA_TOKEN
                   name: sandbox-tokens
           image: docker-registry.hankeln.work/agent-worker-default:latest
-          imagePullPolicy: IfNotPresent
+          imagePullPolicy: Always
           name: sandbox
           resources:
             limits:
