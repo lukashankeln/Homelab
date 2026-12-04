@@ -1,0 +1,18 @@
+# Vault /ArgoCD:
+#   OIDC_CLIENT_ID      client ID of the "ArgoCD" OIDC client in Pocket ID
+#   OIDC_CLIENT_SECRET  its client secret
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: sandbox-tokens
+  namespace: argocd
+spec:
+  refreshInterval: 10s
+  secretStoreRef:
+    name: vault-backend
+    kind: ClusterSecretStore
+  data:
+    - remoteRef:
+        key: /HomelabAgent
+        property: GITEA_TOKEN
+      secretKey: GITEA_TOKEN
