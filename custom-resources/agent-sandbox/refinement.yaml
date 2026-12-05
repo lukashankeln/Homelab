@@ -1,0 +1,89 @@
+apiVersion: extensions.agents.x-k8s.io/v1beta1
+kind: SandboxTemplate
+metadata:
+  name: refinement
+  namespace: agent-sandbox
+spec:
+  envVarsInjectionPolicy: Disallowed
+  failedPodPolicy: Retain
+  networkPolicy:
+    egress:
+      - ports:
+          - port: 53
+            protocol: UDP
+          - port: 53
+            protocol: TCP
+      - to:
+          - ipBlock:
+              cidr: 0.0.0.0/0
+              except:
+                - 10.0.0.0/8
+                - 172.16.0.0/12
+                - 192.168.0.0/16
+                - 169.254.0.0/16
+          - ipBlock:
+              cidr: ::/0
+              except:
+                - fc00::/7
+                - fe80::/10
+    ingress:
+      - from:
+          - namespaceSelector:
+              matchLabels:
+                kubernetes.io/metadata.name: agent-sandbox-system
+            podSelector:
+              matchLabels:
+                app: sandbox-router
+  networkPolicyManagement: Managed
+  podTemplate:
+    metadata:
+      labels:
+        network-policy/egress-cluster-port-5090: "true"
+        network-policy/egress-ingress-controller: "true"
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - env:
+            - name: GITEA_URL
+              value: https://git.hankeln.work
+            - name: GITEA_USERNAME
+              value: webservice
+            - name: GITEA_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  key: GITEA_TOKEN
+                  name: sandbox-tokens
+          image: docker-registry.hankeln.work/agent-worker/refinement:latest
+          imagePullPolicy: Always
+          name: sandbox
+          resources:
+            limits:
+              cpu: "2"
+              memory: 2Gi
+            requests:
+              cpu: 250m
+              ephemeral-storage: 512Mi
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsGroup: 1001
+            runAsNonRoot: true
+            runAsUser: 1001
+          volumeMounts:
+            - mountPath: /home/agent/project
+              name: workspace
+      restartPolicy: OnFailure
+      securityContext:
+        fsGroup: 1001
+      serviceAccountName: sandbox-runtime
+  service: true
+  volumeClaimTemplates:
+    - metadata:
+        name: workspace
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 1Gi
+  volumeClaimTemplatesPolicy: Overrides

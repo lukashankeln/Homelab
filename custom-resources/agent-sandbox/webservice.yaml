@@ -53,7 +53,7 @@ spec:
                 secretKeyRef:
                   key: GITEA_TOKEN
                   name: sandbox-tokens
-          image: docker-registry.hankeln.work/agent-worker-default:latest
+          image: docker-registry.hankeln.work/agent-worker/default:latest
           imagePullPolicy: Always
           name: sandbox
           resources:
