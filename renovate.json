@@ -20,6 +20,18 @@
       "depNameTemplate": "siderolabs/talos",
       "datasourceTemplate": "github-releases",
       "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "description": "Gitea runner image in the act_runner labels",
+      "managerFilePatterns": [
+        "/^applications/gitea-actions\\.yaml$/"
+      ],
+      "matchStrings": [
+        "docker://(?<depName>docker-registry\\.hankeln\\.work/gitea-runner):(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)\""
+      ],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "docker"
     }
   ],
   "argocd": {
