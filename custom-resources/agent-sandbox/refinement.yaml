@@ -87,3 +87,15 @@ spec:
           requests:
             storage: 1Gi
   volumeClaimTemplatesPolicy: Overrides
+---
+apiVersion: extensions.agents.x-k8s.io/v1beta1
+kind: SandboxWarmPool
+metadata:
+  name: refinement
+  namespace: agent-sandbox
+spec:
+  replicas: 0
+  sandboxTemplateRef:
+    name: refinement
+  updateStrategy:
+    type: OnReplenish
