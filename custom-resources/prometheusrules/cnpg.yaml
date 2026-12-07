@@ -1,0 +1,45 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: cnpg
+  namespace: kube-prometheus-stack
+spec:
+  groups:
+    - name: cnpg
+      rules:
+        - alert: CNPGWalWriteErrors
+          expr: increase(cnpg_pg_stat_archiver_failed_count[10m]) > 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "WAL archiving errors on {{ $labels.namespace }}/{{ $labels.pod }}"
+            description: "PostgreSQL pod {{ $labels.pod }} (cluster {{ $labels.cluster }}) reported failed WAL archive attempts in the last 10 minutes. Unarchived WAL piles up on the WAL volume."
+            runbook_url: https://web.hankeln.work/obsidian/content?path=runbooks%2Fkubernetes%2FCNPGWalWriteErrors.md
+        - alert: CNPGInstanceUnhealthy
+          expr: cnpg_collector_up == 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "CNPG instance {{ $labels.namespace }}/{{ $labels.pod }} is unhealthy"
+            description: "The CloudNativePG metrics exporter of pod {{ $labels.pod }} reports PostgreSQL as not up for more than 5 minutes."
+            runbook_url: https://web.hankeln.work/obsidian/content?path=runbooks%2Fkubernetes%2FCNPGInstanceUnhealthy.md
+        - alert: CNPGInstanceDown
+          expr: absent_over_time(cnpg_collector_up[10m])
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "No CNPG metrics are being scraped"
+            description: "No cnpg_collector_up series for 10 minutes: all CNPG pods are down or the PodMonitor scrape is broken."
+            runbook_url: https://web.hankeln.work/obsidian/content?path=runbooks%2Fkubernetes%2FCNPGInstanceUnhealthy.md
+        - alert: CNPGInstancesOutOfSync
+          expr: cnpg_pg_replication_lag > 30 or (cnpg_pg_replication_in_recovery == 1 and cnpg_pg_replication_is_wal_receiver_up == 0)
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "CNPG replica {{ $labels.namespace }}/{{ $labels.pod }} is out of sync"
+            description: "Replica {{ $labels.pod }} lags the primary by more than 30s or its WAL receiver is not running."
+            runbook_url: https://web.hankeln.work/obsidian/content?path=runbooks%2Fkubernetes%2FCNPGInstancesOutOfSync.md
