@@ -2,7 +2,7 @@ apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
   name: sandbox-tokens
-  namespace: agent-sandbox
+  namespace: webservice
 spec:
   refreshInterval: 10s
   secretStoreRef:

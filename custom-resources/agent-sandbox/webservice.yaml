@@ -2,7 +2,7 @@ apiVersion: extensions.agents.x-k8s.io/v1beta1
 kind: SandboxTemplate
 metadata:
   name: webservice
-  namespace: agent-sandbox
+  namespace: webservice
 spec:
   envVarsInjectionPolicy: Disallowed
   failedPodPolicy: Retain
@@ -86,10 +86,17 @@ apiVersion: extensions.agents.x-k8s.io/v1beta1
 kind: SandboxWarmPool
 metadata:
   name: webservice
-  namespace: agent-sandbox
+  namespace: webservice
 spec:
   replicas: 1
   sandboxTemplateRef:
     name: webservice
   updateStrategy:
     type: OnReplenish
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: sandbox-runtime
+  namespace: webservice
+automountServiceAccountToken: false
