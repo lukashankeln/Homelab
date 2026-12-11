@@ -93,10 +93,3 @@ spec:
     name: webservice
   updateStrategy:
     type: OnReplenish
----
-apiVersion: v1
-kind: ServiceAccount
-metadata:
-  name: sandbox-runtime
-  namespace: webservice
-automountServiceAccountToken: false
