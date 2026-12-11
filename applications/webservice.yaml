@@ -114,7 +114,7 @@ spec:
           - name: WebService__Agents__Enabled
             value: "true"
           - name: WebService__Agents__MogeniusNamespace
-            value: webservice
+            value: agent-sandbox
           - name: WebService__Agents__MogeniusApiKey
             valueFrom:
               secretKeyRef:
