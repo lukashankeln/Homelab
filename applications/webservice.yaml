@@ -178,7 +178,7 @@ spec:
             emptyDir: {}
         initContainers:
           - name: migrations
-            image: docker-registry.hankeln.work/webservice/migrations:7.25.2 # renovate
+            image: docker-registry.hankeln.work/webservice/migrations:7.26.0 # renovate
             env:
               # postgres
               - name: ConnectionStrings__WebService
