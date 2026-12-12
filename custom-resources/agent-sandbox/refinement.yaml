@@ -58,8 +58,9 @@ spec:
           name: sandbox
           resources:
             limits:
-              cpu: "2"
-              memory: 2Gi
+              cpu: "1"
+              ephemeral-storage: 1Gi
+              memory: 1Gi
             requests:
               cpu: 250m
               ephemeral-storage: 512Mi
