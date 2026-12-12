@@ -1,0 +1,36 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: oomkilled
+  namespace: kube-prometheus-stack
+spec:
+  groups:
+    - name: oomkilled
+      rules:
+        # kube-state-metrics: last_terminated_reason stays 1 until the container terminates again,
+        # so it is combined with a recent restart-counter increase to only fire on fresh OOM kills.
+        - alert: ContainerOOMKilled
+          expr: |
+            (increase(kube_pod_container_status_restarts_total[10m]) > 0)
+            and on (namespace, pod, container)
+            (kube_pod_container_status_last_terminated_reason{reason="OOMKilled"} == 1)
+          for: 0m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Container {{ $labels.namespace }}/{{ $labels.pod }}/{{ $labels.container }} was OOM killed"
+            description: "Container {{ $labels.container }} in pod {{ $labels.pod }} was restarted after being OOM killed (memory limit exceeded) within the last 10 minutes."
+            runbook_url: https://web.hankeln.work/obsidian/content?path=runbooks%2Fkubernetes%2FContainerOOMKilled.md
+        - alert: ContainerOOMKilledRepeatedly
+          expr: |
+            sum by (namespace, pod, container) (increase(kube_pod_container_status_restarts_total[1h]))
+            >= 3
+            and on (namespace, pod, container)
+            (kube_pod_container_status_last_terminated_reason{reason="OOMKilled"} == 1)
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Container {{ $labels.namespace }}/{{ $labels.pod }}/{{ $labels.container }} is OOM killed repeatedly"
+            description: "Container {{ $labels.container }} in pod {{ $labels.pod }} restarted at least 3 times in the last hour and its last termination reason is OOMKilled. Raise the memory limit or fix the leak."
+            runbook_url: https://web.hankeln.work/obsidian/content?path=runbooks%2Fkubernetes%2FContainerOOMKilled.md
