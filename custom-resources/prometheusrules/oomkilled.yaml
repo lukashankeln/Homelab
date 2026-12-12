@@ -8,10 +8,12 @@ spec:
     - name: oomkilled
       rules:
         # kube-state-metrics: last_terminated_reason stays 1 until the container terminates again,
-        # so it is combined with a recent restart-counter increase to only fire on fresh OOM kills.
+        # so it is combined with a recent restart-counter increase to only fire on fresh OOM kills (the alert stays active for the 10m window).
+        # Not detected: OOM kills of pods that are not restarted (restartPolicy Never, deleted/evicted).
+        # Repeated alert uses > 2 because increase() extrapolates (3 restarts can evaluate to ~2.9).
         - alert: ContainerOOMKilled
           expr: |
-            (increase(kube_pod_container_status_restarts_total[10m]) > 0)
+            (sum by (namespace, pod, container) (increase(kube_pod_container_status_restarts_total[10m])) > 0)
             and on (namespace, pod, container)
             (kube_pod_container_status_last_terminated_reason{reason="OOMKilled"} == 1)
           for: 0m
@@ -24,7 +26,7 @@ spec:
         - alert: ContainerOOMKilledRepeatedly
           expr: |
             sum by (namespace, pod, container) (increase(kube_pod_container_status_restarts_total[1h]))
-            >= 3
+            > 2
             and on (namespace, pod, container)
             (kube_pod_container_status_last_terminated_reason{reason="OOMKilled"} == 1)
           for: 5m
