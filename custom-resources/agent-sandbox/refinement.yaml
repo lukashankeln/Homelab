@@ -59,7 +59,7 @@ spec:
           resources:
             limits:
               cpu: "1"
-              ephemeral-storage: 1Gi
+              ephemeral-storage: 2Gi
               memory: 1Gi
             requests:
               cpu: 250m

@@ -80,7 +80,7 @@ spec:
       volumes:
         - name: workspace
           emptyDir:
-            sizeLimit: 1Gi
+            sizeLimit: 8Gi
   service: true
 ---
 apiVersion: extensions.agents.x-k8s.io/v1beta1
