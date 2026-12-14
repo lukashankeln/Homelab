@@ -1,7 +1,8 @@
 # Read-only cluster access for the agent sandboxes (refinement, webservice).
 # The built-in "view" ClusterRole allows get/list/watch on most namespaced
 # resources (pods, pods/log, services, endpoints, events, ...) and does NOT
-# include secrets or any write verb.
+# include secrets or any write verb. It DOES allow reading configmaps, pod specs
+# (incl. inline env values), pod logs and events, so keep sensitive values in Secrets.
 apiVersion: v1
 kind: ServiceAccount
 metadata:
