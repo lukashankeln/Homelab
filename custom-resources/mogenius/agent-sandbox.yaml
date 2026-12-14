@@ -1,0 +1,9 @@
+apiVersion: mogenius.com/v1alpha1
+kind: PlatformPatch
+metadata:
+  name: agent-sandbox
+spec:
+  valuesObject:
+    sandboxes:
+      template:
+        enabled: false

@@ -3,7 +3,7 @@ kind: PlatformConfig
 metadata:
   name: platform
 spec:
-  platformVersion: v1.2.2
+  platformVersion: v1.2.3
   gitOps:
     argocd:
       enabled: false
@@ -13,3 +13,5 @@ spec:
         namespace: argocd
   agentSandboxes:
     enabled: true
+    patches:
+      - name: agent-sandbox
