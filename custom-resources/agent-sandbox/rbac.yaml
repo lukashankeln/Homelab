@@ -1,0 +1,22 @@
+# Read-only cluster access for the agent sandboxes (refinement, webservice).
+# The built-in "view" ClusterRole allows get/list/watch on most namespaced
+# resources (pods, pods/log, services, endpoints, events, ...) and does NOT
+# include secrets or any write verb.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: sandbox-cluster-view
+  namespace: agent-sandbox
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: sandbox-cluster-view
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: view
+subjects:
+  - kind: ServiceAccount
+    name: sandbox-cluster-view
+    namespace: agent-sandbox

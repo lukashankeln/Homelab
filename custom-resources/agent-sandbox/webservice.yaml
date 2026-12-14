@@ -40,8 +40,9 @@ spec:
       labels:
         network-policy/egress-cluster-port-5090: "true"
         network-policy/egress-ingress-controller: "true"
+        network-policy/egress-kube-api: "true"
     spec:
-      automountServiceAccountToken: false
+      automountServiceAccountToken: true
       containers:
         - env:
             - name: GITEA_URL
@@ -76,7 +77,7 @@ spec:
       restartPolicy: OnFailure
       securityContext:
         fsGroup: 1001
-      serviceAccountName: sandbox-runtime
+      serviceAccountName: sandbox-cluster-view
       volumes:
         - name: workspace
           emptyDir:
