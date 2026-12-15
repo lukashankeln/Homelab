@@ -44,16 +44,9 @@ spec:
     spec:
       automountServiceAccountToken: true
       containers:
-        - env:
-            - name: GITEA_URL
-              value: https://git.hankeln.work
-            - name: GITEA_USERNAME
-              value: webservice
-            - name: GITEA_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  key: GITEA_TOKEN
-                  name: sandbox-tokens
+        - envFrom:
+            - secretRef:
+                name: gitea-tokens
           image: docker-registry.hankeln.work/agent-worker/refinement:latest
           imagePullPolicy: Always
           name: sandbox

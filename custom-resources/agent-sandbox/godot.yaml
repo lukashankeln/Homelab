@@ -43,16 +43,9 @@ spec:
     spec:
       automountServiceAccountToken: false
       containers:
-        - env:
-            - name: GITEA_URL
-              value: https://git.hankeln.work
-            - name: GITEA_USERNAME
-              value: webservice
-            - name: GITEA_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  key: GITEA_TOKEN
-                  name: sandbox-tokens
+        - envFrom:
+            - secretRef:
+                name: gitea-tokens
           image: docker-registry.hankeln.work/agent-worker/godot:latest
           imagePullPolicy: Always
           name: sandbox
@@ -76,7 +69,7 @@ spec:
       restartPolicy: OnFailure
       securityContext:
         fsGroup: 1001
-      serviceAccountName: sandbox-cluster-view
+      serviceAccountName: sandbox-default
       volumes:
         - name: workspace
           emptyDir:
