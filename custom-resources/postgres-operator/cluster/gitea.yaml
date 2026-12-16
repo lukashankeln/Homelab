@@ -18,7 +18,7 @@ spec:
     apiGroup: postgresql.cnpg.io
     kind: ClusterImageCatalog
     name: postgresql
-    major: 17
+    major: 18
   managed:
     roles:
       - name: gitea
