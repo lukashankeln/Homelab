@@ -50,6 +50,8 @@ spec:
           env:
             - name: AGENT_RUN_AGENT
               value: refinement
+            - name: AGENT_RUN_RULES
+              value: "/home/agent/.claude/rules/refinement.md"
           envFrom:
             - secretRef:
                 name: gitea-tokens
