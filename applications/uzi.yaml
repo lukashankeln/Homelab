@@ -77,10 +77,7 @@ spec:
           enabled: true
           cluster:
             instances: 1
-            # This cluster's CNPG ClusterImageCatalog (custom-resources/postgres-operator)
-            # pins the same image for major 16; kept explicit here since the chart's own
-            # default is empty.
-            imageName: ghcr.io/cloudnative-pg/postgresql:16.15 # renovate
+            imageName: ghcr.io/cloudnative-pg/postgresql:17.11 # renovate
           # No S3 target configured for this homelab yet.
           backups:
             enabled: false
