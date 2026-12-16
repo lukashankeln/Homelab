@@ -28,6 +28,7 @@ spec:
         existingSecretKey: token
 
         statefulset:
+          replicas: 2
           runner:
             config: |
               log:
