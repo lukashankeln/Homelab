@@ -44,12 +44,15 @@ spec:
     spec:
       automountServiceAccountToken: true
       containers:
-        - envFrom:
+        - name: sandbox
+          image: docker-registry.hankeln.work/agent-worker/default:latest
+          imagePullPolicy: Always
+          env:
+            - name: AGENT_RUN_AGENT
+              value: refinement
+          envFrom:
             - secretRef:
                 name: gitea-tokens
-          image: docker-registry.hankeln.work/agent-worker/refinement:latest
-          imagePullPolicy: Always
-          name: sandbox
           resources:
             limits:
               cpu: "1"
