@@ -1,0 +1,93 @@
+apiVersion: extensions.agents.x-k8s.io/v1beta1
+kind: SandboxTemplate
+metadata:
+  name: documentation
+  namespace: agent-sandbox
+spec:
+  envVarsInjectionPolicy: Disallowed
+  failedPodPolicy: Retain
+  networkPolicy:
+    egress:
+      - ports:
+          - port: 53
+            protocol: UDP
+          - port: 53
+            protocol: TCP
+      - to:
+          - ipBlock:
+              cidr: 0.0.0.0/0
+              except:
+                - 10.0.0.0/8
+                - 172.16.0.0/12
+                - 192.168.0.0/16
+                - 169.254.0.0/16
+          - ipBlock:
+              cidr: ::/0
+              except:
+                - fc00::/7
+                - fe80::/10
+    ingress:
+      - from:
+          - namespaceSelector:
+              matchLabels:
+                kubernetes.io/metadata.name: agent-sandbox-system
+            podSelector:
+              matchLabels:
+                app: sandbox-router
+  networkPolicyManagement: Managed
+  podTemplate:
+    metadata:
+      labels:
+        network-policy/egress-cluster-port-5090: "true"
+        network-policy/egress-ingress-controller: "true"
+        network-policy/egress-kube-api: "true"
+    spec:
+      automountServiceAccountToken: true
+      containers:
+        - name: sandbox
+          image: docker-registry.hankeln.work/agent-worker/default:latest
+          imagePullPolicy: Always
+          env:
+            - name: AGENT_RUN_AGENT
+              value: documentation
+          envFrom:
+            - secretRef:
+                name: gitea-tokens
+          resources:
+            limits:
+              cpu: "1"
+              ephemeral-storage: 2Gi
+              memory: 1Gi
+            requests:
+              cpu: 250m
+              ephemeral-storage: 512Mi
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsGroup: 1001
+            runAsNonRoot: true
+            runAsUser: 1001
+          volumeMounts:
+            - mountPath: /home/agent/project
+              name: workspace
+      restartPolicy: OnFailure
+      securityContext:
+        fsGroup: 1001
+      serviceAccountName: sandbox-cluster-view
+      volumes:
+        - name: workspace
+          emptyDir:
+            sizeLimit: 1Gi
+  service: true
+---
+apiVersion: extensions.agents.x-k8s.io/v1beta1
+kind: SandboxWarmPool
+metadata:
+  name: documentation
+  namespace: agent-sandbox
+spec:
+  replicas: 0
+  sandboxTemplateRef:
+    name: documentation
+  updateStrategy:
+    type: OnReplenish
