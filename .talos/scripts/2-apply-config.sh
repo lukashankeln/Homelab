@@ -80,35 +80,25 @@ hostname_patch() {
     fi
 }
 
-apply_cp() {
-    local ip="$1"
-    local hostname="${2:-}"
-    local insecure="${3:-false}"
+# apply_node <controlplane|worker> <ip> [hostname] [insecure]
+apply_node() {
+    local role="$1"
+    local ip="$2"
+    local hostname="${3:-}"
+    local insecure="${4:-false}"
     local extra_args=()
 
     [[ "$insecure" == "true" ]] && extra_args+=(--insecure) || extra_args+=(--talosconfig talosconfig)
     [[ -n "$hostname" ]] && extra_args+=(--config-patch "$(hostname_patch "$hostname")")
     [[ -n "$DRY_RUN" ]] && extra_args+=($DRY_RUN)
 
-    echo -e "${BLUE}  Applying controlplane config to $ip${hostname:+ (hostname: $hostname)}...${NC}"
-    talosctl apply-config "${extra_args[@]}" --nodes "$ip" --file controlplane.yaml
+    echo -e "${BLUE}  Applying $role config to $ip${hostname:+ (hostname: $hostname)}...${NC}"
+    talosctl apply-config "${extra_args[@]}" --nodes "$ip" --file "$role.yaml"
     echo -e "${GREEN}  ✓ Done${NC}"
 }
 
-apply_worker() {
-    local ip="$1"
-    local hostname="${2:-}"
-    local insecure="${3:-false}"
-    local extra_args=()
-
-    [[ "$insecure" == "true" ]] && extra_args+=(--insecure) || extra_args+=(--talosconfig talosconfig)
-    [[ -n "$hostname" ]] && extra_args+=(--config-patch "$(hostname_patch "$hostname")")
-    [[ -n "$DRY_RUN" ]] && extra_args+=($DRY_RUN)
-
-    echo -e "${BLUE}  Applying worker config to $ip${hostname:+ (hostname: $hostname)}...${NC}"
-    talosctl apply-config "${extra_args[@]}" --nodes "$ip" --file worker.yaml
-    echo -e "${GREEN}  ✓ Done${NC}"
-}
+apply_cp() { apply_node controlplane "$@"; }
+apply_worker() { apply_node worker "$@"; }
 
 if [[ "$MODE" == "fresh" ]]; then
     echo -e "${YELLOW}=== Applying controlplane config (insecure) ===${NC}"
