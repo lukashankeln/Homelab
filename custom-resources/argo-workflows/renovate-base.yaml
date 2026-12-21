@@ -22,7 +22,7 @@ spec:
               - text
               - json
       container:
-        image: renovate/renovate:45.46.0 # renovate
+        image: renovate/renovate:45.47.1 # renovate
         command: [renovate]
         args: ["{{inputs.parameters.target}}"]
         env:
