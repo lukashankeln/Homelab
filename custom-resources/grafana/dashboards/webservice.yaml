@@ -2678,7 +2678,7 @@ data:
             }
           ],
           "gridPos": {
-            "h": 8,
+            "h": 9,
             "w": 12,
             "x": 0,
             "y": 113
@@ -2733,7 +2733,7 @@ data:
             }
           ],
           "gridPos": {
-            "h": 8,
+            "h": 9,
             "w": 12,
             "x": 12,
             "y": 113
@@ -2753,7 +2753,68 @@ data:
                 }
               }
             },
-            "overrides": []
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "handed_off"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "blue"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "completed"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "green"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "failed"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "red"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "cancelled"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "gray"
+                    }
+                  }
+                ]
+              }
+            ]
           },
           "options": {
             "legend": {
@@ -2804,7 +2865,7 @@ data:
             "h": 8,
             "w": 12,
             "x": 0,
-            "y": 121
+            "y": 122
           },
           "fieldConfig": {
             "defaults": {
@@ -2839,7 +2900,7 @@ data:
           "type": "timeseries",
           "title": "Agent runs purged",
           "id": 52,
-          "description": "Agent runs removed by HistoryPurgeWorker.",
+          "description": "Agent runs (including chats) removed by HistoryPurgeWorker.",
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
@@ -2859,7 +2920,7 @@ data:
             "h": 8,
             "w": 12,
             "x": 12,
-            "y": 121
+            "y": 122
           },
           "fieldConfig": {
             "defaults": {
