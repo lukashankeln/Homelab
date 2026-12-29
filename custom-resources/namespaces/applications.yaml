@@ -139,11 +139,6 @@ metadata:
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: uzi
----
-apiVersion: v1
-kind: Namespace
-metadata:
   name: local-path-provisioner
   labels:
     pod-security.kubernetes.io/enforce: privileged

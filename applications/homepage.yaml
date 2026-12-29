@@ -133,10 +133,6 @@ spec:
                         href: https://motion.hankeln.work
                         description: NVR / motion detection
                         icon: motioneye.png
-                    - UZI:
-                        href: https://uzi.hankeln.work
-                        description: AI dark factory
-                        icon: claude-ai.png
                 - Home Automation:
                     - NAS:
                         href: http://192.168.1.112:8000/portal/

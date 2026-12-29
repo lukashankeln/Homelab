@@ -24,7 +24,7 @@ spec:
         storageClass:
           # nfs-provisioner's "nfs-client" is already the cluster default; this class
           # exists only for workloads that explicitly ask for local-disk semantics
-          # (e.g. uzi workers: applications/uzi.yaml sets workers.storageClass).
+          # (e.g. Prometheus: applications/kube-prometheus-stack.yaml sets storageClassName).
           defaultClass: false
         # Talos' root filesystem is a read-only overlay; the chart's own default
         # (/opt/local-path-provisioner) isn't writable or persistent there. /var is
