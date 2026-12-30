@@ -69,7 +69,13 @@ spec:
             set -eu
 
             echo "Starting backup at $(date)"
-            pg_dump -h $POSTGRES_HOST > /mnt/backup/${BACKUP_NAME}_$(date +%d-%m-%Y_%H-%M).sql
+            # dump into a .tmp file first, so a failed run leaves no .sql file that counts as a backup
+            dump=/mnt/backup/${BACKUP_NAME}_$(date +%d-%m-%Y_%H-%M).sql
+            trap 'rm -f "$dump.tmp"' EXIT
+            # a killed pod skips the trap, so also remove leftovers of earlier runs
+            find /mnt/backup -maxdepth 1 -name "${BACKUP_NAME}_*.sql.tmp" -mtime +0 -delete
+            pg_dump -h $POSTGRES_HOST > "$dump.tmp"
+            mv "$dump.tmp" "$dump"
             echo "Backup completed at $(date)"
 
             echo "Deleting old backups, keeping only the 10 most recent backups"
