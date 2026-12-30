@@ -54,6 +54,8 @@ spec:
           envFrom:
             - secretRef:
                 name: gitea-tokens
+            - secretRef:
+                name: shared-agent-tokens
 
           resources:
             limits:
