@@ -51,6 +51,8 @@ spec:
           env:
             - name: AGENT_RUN_AGENT
               value: worker
+            - name: AGENT_RUN_RULES
+              value: "/home/agent/.claude/custom-rules/task-rules.md"
 
           envFrom:
             - secretRef:
