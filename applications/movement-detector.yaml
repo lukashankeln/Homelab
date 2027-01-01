@@ -81,7 +81,7 @@ spec:
                 cameras:
                   - name: webcam
                     url: http://192.168.1.121:1984/api/stream.mjpeg?src=webcam
-                    motion_threshold: 30
+                    motion_threshold: 120
         env:
           - name: CAMERA_CONFIG
             value: /config/camera-config/config.yaml
