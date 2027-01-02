@@ -1,0 +1,18 @@
+---
+# restores the newest dump of postgres-backup-gitea into a throwaway local database, 3h after the backup
+apiVersion: argoproj.io/v1alpha1
+kind: CronWorkflow
+metadata:
+  name: postgres-restore-test-gitea
+  namespace: argo-workflows
+spec:
+  schedules:
+    - "0 2 * * *"
+  concurrencyPolicy: "Replace"
+  workflowSpec:
+    workflowTemplateRef:
+      name: postgres-restore-test-base
+    arguments:
+      parameters:
+        - name: backupName
+          value: gitea

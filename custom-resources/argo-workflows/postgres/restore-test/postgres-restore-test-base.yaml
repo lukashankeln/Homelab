@@ -1,0 +1,107 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: postgres-restore-test-base
+  namespace: argo-workflows
+spec:
+  entrypoint: main
+  serviceAccountName: argo-workflow-executor
+  arguments:
+    parameters:
+      # folder and file prefix of postgres-backup-base, see postgres-backup-<backupName>.yaml
+      - name: backupName
+  volumes:
+    - name: backup-pvc
+      persistentVolumeClaim:
+        claimName: postgres-backup
+        readOnly: true
+    # throwaway data directory of the local test database
+    - name: pgdata
+      emptyDir: {}
+  templates:
+    - name: main
+      steps:
+        - - name: restore-test
+            template: restore-test
+            arguments:
+              parameters:
+                - name: backupName
+                  value: "{{workflow.parameters.backupName}}"
+
+    # Restores the newest dump into a local Postgres inside this pod; the real clusters are never touched,
+    # so the pod needs no secrets and no network access. A failed run alerts via ArgoWorkflowPodFailed.
+    - name: restore-test
+      inputs:
+        parameters:
+          - name: backupName
+      securityContext:
+        # uid/gid of the postgres user in the official image; initdb refuses to run as root
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      script:
+        image: postgres:18.6
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: [ALL]
+        volumeMounts:
+          - name: backup-pvc
+            mountPath: /mnt/backup
+            readOnly: true
+          - name: pgdata
+            mountPath: /var/lib/postgresql/restore-test
+        env:
+          - name: BACKUP_NAME
+            value: "{{inputs.parameters.backupName}}"
+          - name: PGDATA
+            value: /var/lib/postgresql/restore-test/data
+          - name: PGHOST
+            value: /tmp
+          - name: PGUSER
+            value: postgres
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            memory: 1Gi
+        command: [sh, -c]
+        args:
+          - |
+            set -eu
+
+            dump=$(ls -t /mnt/backup/${BACKUP_NAME}/${BACKUP_NAME}_*.dump | head -n 1)
+            echo "Testing $dump ($(du -h "$dump" | cut -f1), modified $(date -r "$dump"))"
+
+            # local throwaway server: no fsync, only reachable via the Unix socket in /tmp
+            initdb --auth=trust --username=postgres > /dev/null
+            pg_ctl start --wait --log=/tmp/postgres.log \
+              -o "-c listen_addresses='' -c unix_socket_directories=/tmp -c fsync=off -c full_page_writes=off"
+            trap 'pg_ctl stop --mode=fast > /dev/null || true' EXIT
+
+            createdb restore_test
+            # same flags as the documented restore, minus --clean (the database is empty);
+            # --exit-on-error makes any failing statement fail the run
+            pg_restore --no-owner --no-privileges --exit-on-error --single-transaction \
+              -d restore_test "$dump"
+
+            # ANALYZE writes the row estimates to pg_class.reltuples
+            psql -q -d restore_test -c "ANALYZE"
+            user_tables="FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+              WHERE c.relkind IN ('r', 'p') AND n.nspname NOT IN ('pg_catalog', 'information_schema')"
+            tables=$(psql -d restore_test -Atc "SELECT count(*) $user_tables")
+            rows=$(psql -d restore_test -Atc "SELECT coalesce(sum(greatest(c.reltuples, 0)), 0)::bigint $user_tables")
+            echo "Restored $tables tables, about $rows rows"
+            if [ "$tables" -eq 0 ]; then
+              echo "Restore produced no tables" >&2
+              exit 1
+            fi
+
+            echo "Largest tables:"
+            psql -d restore_test -c "SELECT c.oid::regclass AS table, c.reltuples::bigint AS rows $user_tables
+              ORDER BY c.reltuples DESC LIMIT 5"
+            echo "Restore test passed at $(date)"
