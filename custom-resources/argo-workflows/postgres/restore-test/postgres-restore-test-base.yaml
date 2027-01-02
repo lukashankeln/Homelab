@@ -29,7 +29,7 @@ spec:
                   value: "{{workflow.parameters.backupName}}"
 
     # Restores the newest dump into a local Postgres inside this pod; the real clusters are never touched,
-    # so the pod needs no secrets and no network access. A failed run alerts via ArgoWorkflowPodFailed.
+    # so the pod needs no secrets and no network access. A failed run alerts via ArgoWorkflowFailed.
     - name: restore-test
       inputs:
         parameters:

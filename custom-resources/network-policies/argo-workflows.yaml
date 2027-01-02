@@ -8,6 +8,14 @@ spec:
   ingress:
     - fromEntities:
         - ingress
+    # Prometheus scrapes the workflow controller metrics (ServiceMonitor from the argo-workflows chart)
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-prometheus-stack
+      toPorts:
+        - ports:
+            - port: "9090"
+              protocol: TCP
   egress:
     - toPorts:
         - ports:

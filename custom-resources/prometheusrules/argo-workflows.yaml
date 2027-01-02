@@ -7,21 +7,37 @@ spec:
   groups:
     - name: argo-workflows
       rules:
-        # Failed pods are kept for days, so only pods created within the last 24h alert.
-        # The alert therefore resolves after 24h even if nothing was fixed.
-        - alert: ArgoWorkflowPodFailed
-          # max by drops the kube-state-metrics target labels (instance, ...) from the notification.
+        # Workflow controller counter, per WorkflowTemplate (only workflows started via workflowTemplateRef,
+        # which all workflows in custom-resources/argo-workflows/ are). Counts whole workflows, so a pod that
+        # failed but was retried successfully does not alert. Resolves 24h after the failure, fixed or not.
+        # increase() ignores the first sample of a series, and a Failed/Error series only appears with the
+        # first failure after a controller start; the "unless ... offset" branch catches that case.
+        - alert: ArgoWorkflowFailed
           expr: |
-            max by (namespace, pod) (
-              (kube_pod_status_phase{namespace="argo-workflows", phase="Failed"} == 1)
-              and on (namespace, pod) (time() - kube_pod_created{namespace="argo-workflows"} < 86400)
+            sum by (namespace, name) (
+              increase(argo_workflows_workflowtemplate_triggered_total{phase=~"Failed|Error"}[24h])
+            ) > 0
+            or
+            sum by (namespace, name) (
+              argo_workflows_workflowtemplate_triggered_total{phase=~"Failed|Error"}
+              unless argo_workflows_workflowtemplate_triggered_total{phase=~"Failed|Error"} offset 24h
             )
           labels:
             severity: warning
           annotations:
-            summary: "Argo workflow pod {{ $labels.pod }} failed"
-            description: "Pod {{ $labels.pod }} failed. This alert resolves 24h after the pod was created, even if the cause is not fixed."
-            runbook_url: https://web.hankeln.work/obsidian/content?path=runbooks%2Fkubernetes%2FArgoWorkflowPodFailed.md
+            summary: "Argo workflow from template {{ $labels.name }} failed"
+            description: "{{ $value | humanize }} workflow(s) from WorkflowTemplate {{ $labels.name }} failed in the last 24h. Resolves 24h after the last failure, even if the cause is not fixed."
+            runbook_url: https://web.hankeln.work/obsidian/content?path=runbooks%2Fkubernetes%2FArgoWorkflowFailed.md
+        # Without scraped controller metrics ArgoWorkflowFailed can never fire.
+        - alert: ArgoWorkflowsMetricsMissing
+          expr: absent(argo_workflows_version)
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "No Argo Workflows controller metrics"
+            description: "Prometheus has no argo_workflows_* metrics for 15m (controller down, ServiceMonitor or network policy broken). ArgoWorkflowFailed cannot fire meanwhile."
+            runbook_url: https://web.hankeln.work/obsidian/content?path=runbooks%2Fkubernetes%2FArgoWorkflowFailed.md
         # One rule per database: fires without a successful backup pod completed in the last 26h (93600s).
         # absent() also fires if no run was created, the pod is stuck Pending or kube-state-metrics is gone.
         # The subquery keeps the last success if the pod is deleted or kube-state-metrics has gaps.
