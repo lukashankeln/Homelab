@@ -21,8 +21,8 @@ spec:
   managed:
     roles:
       - name: webservice
-        superuser: true
-        createdb: true
+        superuser: false
+        createdb: false
         login: true
   monitoring:
     enablePodMonitor: true
