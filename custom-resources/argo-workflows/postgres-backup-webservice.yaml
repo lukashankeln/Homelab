@@ -9,24 +9,15 @@ spec:
     - "0 23 * * *"
   concurrencyPolicy: "Replace"
   workflowSpec:
-    entrypoint: template
-    serviceAccountName: argo-workflow-executor
+    workflowTemplateRef:
+      name: postgres-backup-base
     arguments:
       parameters:
         - name: secretName
           value: postgres-backup-webservice
-    volumes:
-      - name: backup-pvc
-        persistentVolumeClaim:
-          claimName: postgres-backup
-    templates:
-      - name: template
-        steps:
-          - - name: backup
-              templateRef:
-                name: postgres-backup-base
-                template: backup
-              arguments:
-                parameters:
-                  - name: secretName
-                    value: "{{workflow.parameters.secretName}}"
+        - name: host
+          value: webservice-postgresql-rw.webservice.svc.cluster.local
+        - name: database
+          value: webservice
+        - name: backupName
+          value: webservice

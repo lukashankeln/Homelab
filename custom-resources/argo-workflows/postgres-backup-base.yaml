@@ -8,8 +8,12 @@ spec:
   serviceAccountName: argo-workflow-executor
   arguments:
     parameters:
+      # secret with POSTGRES_USER / POSTGRES_PASSWORD, see custom-resources/external-secrets/postgres-backup.yaml
       - name: secretName
-        value: postgres-secret
+      - name: host
+      - name: database
+      # file name prefix, must be unique per database
+      - name: backupName
   volumes:
     - name: backup-pvc
       persistentVolumeClaim:
@@ -23,11 +27,20 @@ spec:
               parameters:
                 - name: secretName
                   value: "{{workflow.parameters.secretName}}"
+                - name: host
+                  value: "{{workflow.parameters.host}}"
+                - name: database
+                  value: "{{workflow.parameters.database}}"
+                - name: backupName
+                  value: "{{workflow.parameters.backupName}}"
 
     - name: backup
       inputs:
         parameters:
           - name: secretName
+          - name: host
+          - name: database
+          - name: backupName
       metadata:
         labels:
           network-policy/egress-postgres: "true"
@@ -48,36 +61,34 @@ spec:
               secretKeyRef:
                 name: "{{inputs.parameters.secretName}}"
                 key: POSTGRES_PASSWORD
+          - name: PGHOST
+            value: "{{inputs.parameters.host}}"
           - name: PGDATABASE
-            valueFrom:
-              secretKeyRef:
-                name: "{{inputs.parameters.secretName}}"
-                key: POSTGRES_DB
-          - name: POSTGRES_HOST
-            valueFrom:
-              secretKeyRef:
-                name: "{{inputs.parameters.secretName}}"
-                key: POSTGRES_HOST
+            value: "{{inputs.parameters.database}}"
           - name: BACKUP_NAME
-            valueFrom:
-              secretKeyRef:
-                name: "{{inputs.parameters.secretName}}"
-                key: BACKUP_NAME
+            value: "{{inputs.parameters.backupName}}"
         command: [sh, -c]
         args:
           - |
             set -eu
 
+            # one folder per database: /mnt/backup/<backupName>/<backupName>_<date>.dump
+            dir=/mnt/backup/${BACKUP_NAME}
+            mkdir -p "$dir"
+
             echo "Starting backup at $(date)"
-            # dump into a .tmp file first, so a failed run leaves no .sql file that counts as a backup
-            dump=/mnt/backup/${BACKUP_NAME}_$(date +%d-%m-%Y_%H-%M).sql
+            # custom format (-Fc) is compressed; restore with: pg_restore -d <db> <file>.dump
+            # dump into a .tmp file first, so a failed run leaves no .dump file that counts as a backup
+            dump=$dir/${BACKUP_NAME}_$(date +%d-%m-%Y_%H-%M).dump
             trap 'rm -f "$dump.tmp"' EXIT
             # a killed pod skips the trap, so also remove leftovers of earlier runs
-            find /mnt/backup -maxdepth 1 -name "${BACKUP_NAME}_*.sql.tmp" -mmin +720 -delete
-            pg_dump -h $POSTGRES_HOST > "$dump.tmp"
+            find "$dir" -maxdepth 1 -name "${BACKUP_NAME}_*.tmp" -mmin +720 -delete
+            pg_dump -Fc -f "$dump.tmp"
+            # reads the whole archive table of contents, fails the run on a truncated or corrupt file
+            pg_restore --list "$dump.tmp" > /dev/null
             mv "$dump.tmp" "$dump"
-            echo "Backup completed at $(date)"
+            echo "Backup completed at $(date): $(du -h "$dump" | cut -f1)"
 
             echo "Deleting old backups, keeping only the 10 most recent backups"
-            ls -tp /mnt/backup/${BACKUP_NAME}_*.sql | grep -v '/$' | tail -n +11 | xargs -I {} rm -- {}
+            ls -t "$dir"/${BACKUP_NAME}_*.dump | tail -n +11 | xargs -r rm --
             echo "Old backups deleted at $(date)"

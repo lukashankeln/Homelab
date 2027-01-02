@@ -1,3 +1,5 @@
+# Credentials only (Vault /postgres/<name>); host, database and file name are parameters of the
+# CronWorkflows in custom-resources/argo-workflows/postgres-backup-*.yaml
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
@@ -21,12 +23,6 @@ spec:
     creationPolicy: Owner
     deletionPolicy: Merge
     name: postgres-backup-webservice
-    template:
-      mergePolicy: Merge
-      data:
-        POSTGRES_DB: webservice
-        POSTGRES_HOST: webservice-postgresql-rw.webservice.svc.cluster.local
-        BACKUP_NAME: webservice
 ---
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
@@ -51,12 +47,6 @@ spec:
     creationPolicy: Owner
     deletionPolicy: Merge
     name: postgres-backup-gitea
-    template:
-      mergePolicy: Merge
-      data:
-        POSTGRES_DB: gitea
-        POSTGRES_HOST: gitea-postgresql-rw.gitea.svc.cluster.local
-        BACKUP_NAME: gitea
 ---
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
@@ -82,9 +72,3 @@ spec:
     creationPolicy: Owner
     deletionPolicy: Merge
     name: postgres-backup-pocket-id
-    template:
-      mergePolicy: Merge
-      data:
-        POSTGRES_DB: pocketid
-        POSTGRES_HOST: pocket-id-postgresql-rw.pocket-id.svc.cluster.local
-        BACKUP_NAME: pocket-id
