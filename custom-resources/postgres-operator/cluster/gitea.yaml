@@ -22,8 +22,8 @@ spec:
   managed:
     roles:
       - name: gitea
-        superuser: true
-        createdb: true
+        superuser: false
+        createdb: false
         login: true
   monitoring:
     enablePodMonitor: true
