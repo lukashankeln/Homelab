@@ -33,6 +33,10 @@ spec:
           keep: false
           full: true
         controller:
+          metricsConfig:
+            enabled: true
+          serviceMonitor:
+            enabled: true
           volumeMounts:
             - name: tmp
               mountPath: /tmp
