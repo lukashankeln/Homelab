@@ -1,0 +1,37 @@
+# Vault /postgres/gitea:
+#   POSTGRES_USER      gitea
+#   POSTGRES_PASSWORD  password of the gitea role
+# Used by the CNPG cluster (initdb + managed role password) and by Gitea itself.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: gitea-db
+  namespace: gitea
+spec:
+  refreshInterval: 10s
+  secretStoreRef:
+    name: vault-backend
+    kind: ClusterSecretStore
+  data:
+    - remoteRef:
+        key: /postgres/gitea
+        property: POSTGRES_USER
+      secretKey: POSTGRES_USER
+    - remoteRef:
+        key: /postgres/gitea
+        property: POSTGRES_PASSWORD
+      secretKey: POSTGRES_PASSWORD
+  target:
+    creationPolicy: Owner
+    deletionPolicy: Merge
+    name: gitea-db
+    template:
+      # CNPG expects a basic-auth secret
+      type: kubernetes.io/basic-auth
+      metadata:
+        labels:
+          # CNPG re-applies the role password when this secret changes
+          cnpg.io/reload: "true"
+      data:
+        username: "{{ .POSTGRES_USER }}"
+        password: "{{ .POSTGRES_PASSWORD }}"

@@ -8,15 +8,15 @@ spec:
   secretStoreRef:
     name: vault-backend
     kind: ClusterSecretStore
-  # same credentials as the nightly backup (Vault /postgres-backup/webservice), so there is only one password;
+  # same credentials as the nightly backup (Vault /postgres/webservice), so there is only one password;
   # the connection string is built here
   data:
     - remoteRef:
-        key: /postgres-backup/webservice
+        key: /postgres/webservice
         property: POSTGRES_USER
       secretKey: POSTGRES_USER
     - remoteRef:
-        key: /postgres-backup/webservice
+        key: /postgres/webservice
         property: POSTGRES_PASSWORD
       secretKey: POSTGRES_PASSWORD
   target:
@@ -26,6 +26,40 @@ spec:
     template:
       data:
         PostgresConnectionString: "Host=webservice-postgresql-rw.webservice.svc.cluster.local:5432;Username={{ .POSTGRES_USER }};Password={{ .POSTGRES_PASSWORD }};Database=webservice"
+---
+# basic-auth secret for the CNPG cluster (initdb + managed role password), same Vault entry
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: webservice-db
+  namespace: webservice
+spec:
+  refreshInterval: 10s
+  secretStoreRef:
+    name: vault-backend
+    kind: ClusterSecretStore
+  data:
+    - remoteRef:
+        key: /postgres/webservice
+        property: POSTGRES_USER
+      secretKey: POSTGRES_USER
+    - remoteRef:
+        key: /postgres/webservice
+        property: POSTGRES_PASSWORD
+      secretKey: POSTGRES_PASSWORD
+  target:
+    creationPolicy: Owner
+    deletionPolicy: Merge
+    name: webservice-db
+    template:
+      type: kubernetes.io/basic-auth
+      metadata:
+        labels:
+          # CNPG re-applies the role password when this secret changes
+          cnpg.io/reload: "true"
+      data:
+        username: "{{ .POSTGRES_USER }}"
+        password: "{{ .POSTGRES_PASSWORD }}"
 ---
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret

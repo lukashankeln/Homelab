@@ -1,7 +1,6 @@
-# Vault /PocketID:
+# Vault /postgres/pocketid:
 #   POSTGRES_USER      pocketid
 #   POSTGRES_PASSWORD  URL-safe (e.g. openssl rand -hex 24), it is embedded in the connection string
-#   ENCRYPTION_KEY     openssl rand -base64 32; encrypts the token signing keys, keep an offline copy
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
@@ -14,11 +13,11 @@ spec:
     kind: ClusterSecretStore
   data:
     - remoteRef:
-        key: /PocketID
+        key: /postgres/pocketid
         property: POSTGRES_USER
       secretKey: POSTGRES_USER
     - remoteRef:
-        key: /PocketID
+        key: /postgres/pocketid
         property: POSTGRES_PASSWORD
       secretKey: POSTGRES_PASSWORD
   target:
@@ -28,10 +27,16 @@ spec:
     template:
       # CNPG initdb expects a basic-auth secret
       type: kubernetes.io/basic-auth
+      metadata:
+        labels:
+          # CNPG re-applies the role password when this secret changes
+          cnpg.io/reload: "true"
       data:
         username: "{{ .POSTGRES_USER }}"
         password: "{{ .POSTGRES_PASSWORD }}"
 ---
+# Vault /PocketID:
+#   ENCRYPTION_KEY     openssl rand -base64 32; encrypts the token signing keys, keep an offline copy
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
@@ -44,11 +49,11 @@ spec:
     kind: ClusterSecretStore
   data:
     - remoteRef:
-        key: /PocketID
+        key: /postgres/pocketid
         property: POSTGRES_USER
       secretKey: POSTGRES_USER
     - remoteRef:
-        key: /PocketID
+        key: /postgres/pocketid
         property: POSTGRES_PASSWORD
       secretKey: POSTGRES_PASSWORD
     - remoteRef:

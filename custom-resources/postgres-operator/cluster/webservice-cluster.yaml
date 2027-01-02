@@ -13,6 +13,10 @@ spec:
   bootstrap:
     initdb:
       database: webservice
+      owner: webservice
+      # basic-auth secret from Vault (/postgres/webservice), see custom-resources/external-secrets/webservice.yaml
+      secret:
+        name: webservice-db
   imageCatalogRef:
     apiGroup: postgresql.cnpg.io
     kind: ClusterImageCatalog
@@ -24,6 +28,9 @@ spec:
         superuser: false
         createdb: false
         login: true
+        # keeps the live role password in sync with Vault (initdb only applies at bootstrap)
+        passwordSecret:
+          name: webservice-db
   monitoring:
     enablePodMonitor: true
   resources:

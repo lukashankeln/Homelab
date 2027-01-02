@@ -10,11 +10,11 @@ spec:
     kind: ClusterSecretStore
   data:
     - remoteRef:
-        key: /postgres-backup/webservice
+        key: /postgres/webservice
         property: POSTGRES_USER
       secretKey: POSTGRES_USER
     - remoteRef:
-        key: /postgres-backup/webservice
+        key: /postgres/webservice
         property: POSTGRES_PASSWORD
       secretKey: POSTGRES_PASSWORD
   target:
@@ -40,11 +40,11 @@ spec:
     kind: ClusterSecretStore
   data:
     - remoteRef:
-        key: /postgres-backup/gitea
+        key: /postgres/gitea
         property: POSTGRES_USER
       secretKey: POSTGRES_USER
     - remoteRef:
-        key: /postgres-backup/gitea
+        key: /postgres/gitea
         property: POSTGRES_PASSWORD
       secretKey: POSTGRES_PASSWORD
   target:
@@ -69,13 +69,13 @@ spec:
     name: vault-backend
     kind: ClusterSecretStore
   data:
-    # same credentials as the app (Vault /PocketID), so there is only one password to maintain
+    # same credentials as the app (Vault /postgres/pocketid), so there is only one password to maintain
     - remoteRef:
-        key: /PocketID
+        key: /postgres/pocketid
         property: POSTGRES_USER
       secretKey: POSTGRES_USER
     - remoteRef:
-        key: /PocketID
+        key: /postgres/pocketid
         property: POSTGRES_PASSWORD
       secretKey: POSTGRES_PASSWORD
   target:

@@ -14,6 +14,9 @@ spec:
     initdb:
       database: gitea
       owner: gitea
+      # basic-auth secret from Vault (/postgres/gitea), see custom-resources/external-secrets/gitea-db.yaml
+      secret:
+        name: gitea-db
   imageCatalogRef:
     apiGroup: postgresql.cnpg.io
     kind: ClusterImageCatalog
@@ -25,6 +28,9 @@ spec:
         superuser: false
         createdb: false
         login: true
+        # keeps the live role password in sync with Vault (initdb only applies at bootstrap)
+        passwordSecret:
+          name: gitea-db
   monitoring:
     enablePodMonitor: true
   postgresql:

@@ -14,7 +14,7 @@ spec:
     initdb:
       database: pocketid
       owner: pocketid
-      # basic-auth secret from Vault (/PocketID), see custom-resources/external-secrets/pocket-id.yaml
+      # basic-auth secret from Vault (/postgres/pocketid), see custom-resources/external-secrets/pocket-id.yaml
       secret:
         name: pocket-id-db
   imageCatalogRef:
@@ -22,6 +22,13 @@ spec:
     kind: ClusterImageCatalog
     name: postgresql
     major: 18
+  managed:
+    roles:
+      # keeps the live role password in sync with Vault (initdb only applies at bootstrap)
+      - name: pocketid
+        login: true
+        passwordSecret:
+          name: pocket-id-db
   monitoring:
     enablePodMonitor: true
   resources:
